@@ -41,7 +41,10 @@ local fruitNames = {
     ["Lightning Fruit"] = true,
     ["Pain Fruit"] = true,
     ["Blizzard Fruit"] = true,
-    ["Light Fruit"] = true
+    ["Light Fruit"] = true,
+    ["Rubber Fruit"] = true,
+    ["Ghost Fruit"] = true,
+    ["Magma Fruit"] = true
 }
 
 -- CREATE GUI

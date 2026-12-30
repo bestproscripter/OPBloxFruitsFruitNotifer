@@ -40,7 +40,8 @@ local fruitNames = {
     ["Portal Fruit"] = true,
     ["Lightning Fruit"] = true,
     ["Pain Fruit"] = true,
-    ["Blizzard Fruit"] = true
+    ["Blizzard Fruit"] = true,
+    ["Light Fruit"] = true
 }
 
 -- CREATE GUI

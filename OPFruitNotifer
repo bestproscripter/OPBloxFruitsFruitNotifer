@@ -1,0 +1,321 @@
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- REMOVE PREVIOUS GUI
+local oldGui = playerGui:FindFirstChild("FruitDetector")
+if oldGui then
+    oldGui:Destroy()
+end
+
+-- FRUIT LIST
+local fruitNames = {
+    ["Mammoth Fruit"] = true,
+    ["Yeti Fruit"] = true,
+    ["Magnet Fruit"] = true,
+    ["Dough Fruit"] = true,
+    ["Tiger Fruit"] = true,
+    ["Venom Fruit"] = true,
+    ["Dragon Fruit"] = true,
+    ["Gravity Fruit"] = true,
+    ["T-Rex Fruit"] = true,
+    ["Control Fruit"] = true,
+    ["Spirit Fruit"] = true,
+    ["Gas Fruit"] = true,
+    ["Shadow Fruit"] = true,
+    ["Kitsune Fruit"] = true,
+    ["West Dragon Fruit"] = true,
+    ["East Dragon Fruit"] = true,
+    ["North Dragon Fruit"] = true,
+    ["Quake Fruit"] = true,
+    ["Buddha Fruit"] = true,
+    ["Love Fruit"] = true,
+    ["Creation Fruit"] = true,
+    ["Spider Fruit"] = true,
+    ["Sound Fruit"] = true,
+    ["Phoenix Fruit"] = true,
+    ["Portal Fruit"] = true,
+    ["Lightning Fruit"] = true,
+    ["Pain Fruit"] = true,
+    ["Blizzard Fruit"] = true
+}
+
+-- CREATE GUI
+local gui = Instance.new("ScreenGui")
+gui.Name = "FruitDetector"
+gui.ResetOnSpawn = false
+gui.Parent = playerGui
+
+-- TOP MIDDLE NOTIFICATION FRAME
+local notificationFrame = Instance.new("Frame")
+notificationFrame.Name = "SpawnNotification"
+notificationFrame.Size = UDim2.new(1, 0, 0, 75)
+notificationFrame.AnchorPoint = Vector2.new(0.5, 0)
+notificationFrame.Position = UDim2.new(0.5, 0, 0, -100)
+notificationFrame.BackgroundTransparency = 1
+notificationFrame.Visible = false
+notificationFrame.Parent = gui
+
+-- GREEN NOTIFICATION TEXT
+local spawnTitle = Instance.new("TextLabel")
+spawnTitle.Name = "SpawnTitle"
+spawnTitle.Size = UDim2.new(1, 0, 0, 35)
+spawnTitle.Position = UDim2.new(0, 0, 0, 0)
+spawnTitle.BackgroundTransparency = 1
+spawnTitle.Text = "A OP BLOX FRUIT HAS SPAWNED IN THE GAME!"
+spawnTitle.TextColor3 = Color3.fromRGB(0, 255, 0)
+spawnTitle.TextSize = 24
+spawnTitle.Font = Enum.Font.SourceSansBold
+spawnTitle.TextStrokeTransparency = 0.35
+spawnTitle.TextXAlignment = Enum.TextXAlignment.Center
+spawnTitle.Parent = notificationFrame
+
+-- WHITE NOTIFICATION TEXT
+local radarText = Instance.new("TextLabel")
+radarText.Name = "RadarText"
+radarText.Size = UDim2.new(1, 0, 0, 30)
+radarText.Position = UDim2.new(0, 0, 0, 35)
+radarText.BackgroundTransparency = 1
+radarText.Text = "Radar activated."
+radarText.TextColor3 = Color3.fromRGB(255, 255, 255)
+radarText.TextSize = 21
+radarText.Font = Enum.Font.SourceSansBold
+radarText.TextStrokeTransparency = 0.35
+radarText.TextXAlignment = Enum.TextXAlignment.Center
+radarText.Parent = notificationFrame
+
+-- NOTIFICATION ANIMATION
+local slideDownInfo = TweenInfo.new(
+    0.7,
+    Enum.EasingStyle.Quint,
+    Enum.EasingDirection.Out
+)
+
+local slideUpInfo = TweenInfo.new(
+    0.5,
+    Enum.EasingStyle.Quint,
+    Enum.EasingDirection.In
+)
+
+local notificationId = 0
+local activeTween
+
+local function notifyFruitSpawned()
+    notificationId += 1
+    local currentId = notificationId
+
+    if activeTween then
+        activeTween:Cancel()
+    end
+
+    notificationFrame.Visible = true
+    notificationFrame.Position = UDim2.new(0.5, 0, 0, -100)
+
+    -- SLIDE DOWN
+    activeTween = TweenService:Create(
+        notificationFrame,
+        slideDownInfo,
+        {
+            Position = UDim2.new(0.5, 0, 0, 35)
+        }
+    )
+
+    activeTween:Play()
+
+    task.delay(4, function()
+        if notificationId ~= currentId or not gui.Parent then
+            return
+        end
+
+        -- SLIDE UP
+        activeTween = TweenService:Create(
+            notificationFrame,
+            slideUpInfo,
+            {
+                Position = UDim2.new(0.5, 0, 0, -100)
+            }
+        )
+
+        activeTween:Play()
+        activeTween.Completed:Wait()
+
+        if notificationId == currentId and gui.Parent then
+            notificationFrame.Visible = false
+        end
+    end)
+end
+
+-- DISTANCE TEXT
+local distanceText = Instance.new("TextLabel")
+distanceText.Name = "DistanceText"
+distanceText.Size = UDim2.new(1, 0, 0, 50)
+distanceText.Position = UDim2.new(0, 0, 0.735, -25)
+distanceText.BackgroundTransparency = 1
+distanceText.Text = ""
+distanceText.TextColor3 = Color3.fromRGB(255, 255, 255)
+distanceText.TextSize = 36
+distanceText.Font = Enum.Font.SourceSans
+distanceText.TextStrokeTransparency = 0.5
+distanceText.Visible = false
+distanceText.Parent = gui
+
+-- STORAGE
+local highlights = {}
+local billboards = {}
+
+-- GET OBJECT POSITION
+local function getPosition(object)
+    if object:IsA("Tool") then
+        local handle = object:FindFirstChild("Handle")
+        if handle and handle:IsA("BasePart") then
+            return handle.Position
+        end
+    elseif object:IsA("BasePart") then
+        return object.Position
+    elseif object:IsA("Model") then
+        return object:GetPivot().Position
+    end
+
+    return nil
+end
+
+-- GET OBJECT ADORNEE
+local function getAdornee(object)
+    if object:IsA("Tool") then
+        return object:FindFirstChild("Handle")
+    elseif object:IsA("BasePart") then
+        return object
+    elseif object:IsA("Model") then
+        return object:FindFirstChildWhichIsA("BasePart", true)
+    end
+
+    return nil
+end
+
+-- CREATE FRUIT ESP
+local function detectFruit(object, spawned)
+    if not fruitNames[object.Name] then
+        return
+    end
+
+    if highlights[object] then
+        return
+    end
+
+    local adornee = getAdornee(object)
+
+    if not adornee then
+        return
+    end
+
+    -- WHITE HIGHLIGHT
+    local highlight = Instance.new("Highlight")
+    highlight.Name = "FruitHighlight"
+    highlight.Adornee = object:IsA("Model") and object or adornee
+    highlight.FillColor = Color3.fromRGB(255, 255, 255)
+    highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+    highlight.FillTransparency = 0.75
+    highlight.OutlineTransparency = 0
+    highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+    highlight.Parent = gui
+
+    highlights[object] = highlight
+
+    -- FRUIT NAME BILLBOARD
+    local billboard = Instance.new("BillboardGui")
+    billboard.Name = "FruitNameESP"
+    billboard.Size = UDim2.new(0, 200, 0, 40)
+    billboard.StudsOffset = Vector3.new(0, 3, 0)
+    billboard.AlwaysOnTop = true
+    billboard.Adornee = adornee
+    billboard.Parent = gui
+
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(1, 0, 1, 0)
+    label.BackgroundTransparency = 1
+    label.Text = object.Name
+    label.TextColor3 = Color3.fromRGB(255, 255, 255)
+    label.TextSize = 20
+    label.Font = Enum.Font.SourceSans
+    label.TextStrokeTransparency = 0.3
+    label.Parent = billboard
+
+    billboards[object] = billboard
+
+    -- SPAWN NOTIFICATION
+    if spawned then
+        notifyFruitSpawned()
+    end
+end
+
+-- INITIAL FRUIT SCAN
+for _, object in ipairs(workspace:GetDescendants()) do
+    detectFruit(object, false)
+end
+
+-- DETECT NEW FRUITS
+local addedConnection = workspace.DescendantAdded:Connect(function(object)
+    task.defer(function()
+        if object.Parent then
+            detectFruit(object, true)
+        end
+    end)
+end)
+
+-- DISTANCE RADAR
+local renderConnection = RunService.RenderStepped:Connect(function()
+    local character = player.Character
+    local root = character and character:FindFirstChild("HumanoidRootPart")
+
+    if not root then
+        distanceText.Visible = false
+        return
+    end
+
+    local nearestDistance = math.huge
+
+    for object, highlight in pairs(highlights) do
+        if not object:IsDescendantOf(workspace) then
+            highlight:Destroy()
+
+            highlights[object] = nil
+
+            if billboards[object] then
+                billboards[object]:Destroy()
+                billboards[object] = nil
+            end
+        else
+            local position = getPosition(object)
+
+            if position then
+                local distance = (root.Position - position).Magnitude
+
+                if distance < nearestDistance then
+                    nearestDistance = distance
+                end
+            end
+        end
+    end
+
+    if nearestDistance < math.huge then
+        local meters = math.floor(nearestDistance * 0.28)
+
+        distanceText.Text = "FRUIT DETECTED : " .. meters .. "m away"
+        distanceText.Visible = true
+    else
+        distanceText.Visible = false
+    end
+end)
+
+-- CLEANUP
+gui.Destroying:Connect(function()
+    addedConnection:Disconnect()
+    renderConnection:Disconnect()
+
+    if activeTween then
+        activeTween:Cancel()
+    end
+end)
